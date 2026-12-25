@@ -17,7 +17,7 @@ Add `src/content/blog/<slug>/index.mdx`. Images and components used only by that
 title: My post
 date: 2026-12-25
 tags: [linux]
-draft: true # optional: visible in `pnpm dev` only
+draft: true # optional: visible in `pnpm dev` only, like posts with a future date
 ---
 import Demo from './Demo.tsx';
 
