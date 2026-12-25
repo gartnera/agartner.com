@@ -1,0 +1,39 @@
+---
+title: xscreensaver in the browser
+date: 2026-12-25
+tags: [xscreensaver, webassembly]
+---
+
+I've [written about xscreensaver before](/blog/xscreensaver/). Let's port xscreensaver to run on the web via WebAssembly:
+
+<Screensaver name="abstractile" />
+
+It's different every time. Click on it to start over.
+
+## How it works
+
+xscreensaver was written for X11, but it already runs on macOS, iOS and Android thanks to a compatibility layer called `jwxyz` ("JWXYZ Is Not Xlib"). It implements the parts of Xlib that the screen savers use on top of whatever the platform provides. Claude added the web as another platform. The code is on the [`web` branch of my repo](https://github.com/gartnera/xscreensaver/tree/web).
+
+One of the existing `jwxyz` backends draws into plain memory. It could already do rectangles and thin lines, so Claude filled in the rest: arcs, polygons, wide lines, clip masks and XOR. Each frame is then copied to a `<canvas>`. Nothing is antialiased, just like on a real X server.
+
+The screen saver logic is unmodified.
+
+<Screensaver name="interaggregate" />
+
+## Try the others
+
+So far this covers most of the 2D ones. The OpenGL ones don't work yet, and the ones that would normally distort a screenshot of your desktop get color bars instead.
+
+<Screensaver name="attraction" picker />
+
+All of these are the work of [Jamie Zawinski and many other authors](https://www.jwz.org/xscreensaver/). Their [copyright notices](https://assets.agartner.com/xscreensaver/v1/NOTICES.txt) are included alongside the compiled versions.
+
+To see them properly, open the [full-screen viewer](https://assets.agartner.com/xscreensaver/v1/). The left and right arrow keys switch between them.
+
+## Apple TV
+
+I also have a [tvOS port](https://github.com/gartnera/xscreensaver) that runs on the Apple TV. The OpenGL ones work there.
+
+![The xscreensaver menu on tvOS, listing screen savers with the year and a description of each](./tvos-menu.png)
+
+![The hypertorus screen saver on tvOS: colorful bands forming a torus](./tvos-hypertorus.png)
