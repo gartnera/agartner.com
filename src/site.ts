@@ -7,6 +7,15 @@ export const site = {
   since: 2024,
 };
 
+/**
+ * Where the WebAssembly screen savers are hosted: the agartner-assets R2 bucket,
+ * built from `web/` in the xscreensaver repo. Files under a version never change, so
+ * bump it when uploading a new build.
+ * For local builds, set PUBLIC_XSCREENSAVER_URL.
+ */
+export const xscreensaverUrl: string =
+  import.meta.env.PUBLIC_XSCREENSAVER_URL ?? 'https://assets.agartner.com/xscreensaver/v1';
+
 export const nav = [
   { label: 'Home', href: '/' },
   { label: 'Blog', href: '/blog/' },

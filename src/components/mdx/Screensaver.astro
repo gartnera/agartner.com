@@ -1,0 +1,187 @@
+---
+import { xscreensaverUrl } from '../../site';
+
+interface Props {
+  /** The name of an xscreensaver hack, such as "substrate". */
+  name: string;
+  /** Settings, as in hacks/config/NAME.xml. */
+  resources?: Record<string, string | number | boolean>;
+  /** Shows a menu for switching to any of the others. */
+  picker?: boolean;
+}
+
+const { name, resources = {}, picker = false } = Astro.props;
+---
+
+<screen-saver data-url={xscreensaverUrl} data-name={name} data-resources={JSON.stringify(resources)}>
+  <canvas tabindex="0" role="img" aria-label={`The ${name} screen saver`}></canvas>
+  <div class="controls">
+    {picker ? <select aria-label="Screen saver"><option>{name}</option></select> : <span>{name}</span>}
+    <button type="button" class="play">Play</button>
+    <button type="button" class="fullscreen">Full screen</button>
+  </div>
+  <p class="message" role="alert"></p>
+</screen-saver>
+
+<script>
+  interface Saver {
+    pause(): void;
+    resume(): void;
+    stop(): void;
+  }
+
+  class ScreenSaver extends HTMLElement {
+    #saver?: Saver;
+    #canvas!: HTMLCanvasElement;
+    #button!: HTMLButtonElement;
+    #select!: HTMLSelectElement | null;
+    #observer?: IntersectionObserver;
+    #visible = false;
+    #playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /** Counts loads, so that one that has been superseded can tell. */
+    #load = 0;
+    #loading = false;
+
+    connectedCallback() {
+      this.#canvas = this.querySelector('canvas')!;
+      this.#button = this.querySelector('.play')!;
+      this.#select = this.querySelector('select');
+
+      this.#button.onclick = () => {
+        this.#playing = !this.#playing;
+        this.#update();
+      };
+      const fullscreen = this.querySelector<HTMLButtonElement>('.fullscreen')!;
+      fullscreen.hidden = !document.fullscreenEnabled; // iPhones can't.
+      fullscreen.onclick = () => this.#canvas.requestFullscreen();
+      if (this.#select) {
+        this.#select.onchange = () => {
+          this.dataset.name = this.#select!.value;
+          this.dataset.resources = '{}';
+          this.#playing = true;
+          this.#reset();
+          this.#update();
+        };
+      }
+
+      // Only download and run what's on screen.
+      this.#observer = new IntersectionObserver(([entry]) => {
+        this.#visible = entry.isIntersecting;
+        this.#update();
+      });
+      this.#observer.observe(this.#canvas);
+      this.#update();
+    }
+
+    disconnectedCallback() {
+      this.#observer?.disconnect();
+      this.#reset();
+    }
+
+    #reset() {
+      this.#load++;
+      this.#loading = false;
+      this.#saver?.stop();
+      this.#saver = undefined;
+    }
+
+    #update() {
+      const run = this.#visible && this.#playing;
+      this.#button.textContent = this.#playing ? 'Pause' : 'Play';
+      if (!run) this.#saver?.pause();
+      else if (this.#saver) this.#saver.resume();
+      else if (!this.#loading) this.#start();
+    }
+
+    async #start() {
+      const load = ++this.#load;
+      const { url, name, resources } = this.dataset;
+      const message = this.querySelector('.message')!;
+      this.#loading = true;
+      message.textContent = '';
+      try {
+        const [{ run }, { default: createModule }] = await Promise.all([
+          // It's cached for days, so change this when it changes.
+          import(/* @vite-ignore */ `${url}/xscreensaver.js?v=2`),
+          import(/* @vite-ignore */ `${url}/${name}.mjs`),
+          this.#fillPicker(),
+        ]);
+        if (load !== this.#load) return;
+        const saver: Saver = await run(this.#canvas, createModule, { resources: JSON.parse(resources!) });
+        if (load !== this.#load) return saver.stop();
+        this.#saver = saver;
+        this.#canvas.setAttribute('aria-label', `The ${name} screen saver`);
+        this.#loading = false;
+        this.#update();
+      } catch (error) {
+        console.error(error);
+        if (load === this.#load) {
+          this.#loading = false;
+          this.#playing = false;
+          this.#button.textContent = 'Play';
+          message.textContent = `Couldn't load ${name}.`;
+        }
+      }
+    }
+
+    async #fillPicker() {
+      if (!this.#select || this.#select.length > 1) return;
+      const response = await fetch(`${this.dataset.url}/hacks.txt`);
+      if (!response.ok) return;
+      const names = (await response.text()).trim().split(/\s+/);
+      this.#select.replaceChildren(...names.map((n) => new Option(n, n, false, n === this.dataset.name)));
+    }
+  }
+
+  customElements.define('screen-saver', ScreenSaver);
+</script>
+
+<style>
+  screen-saver {
+    display: block;
+    margin: var(--space-paragraph) 0;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-small);
+    background-color: #000;
+  }
+
+  canvas:fullscreen {
+    border-radius: 0;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 0.625rem;
+    font-size: var(--text-small);
+  }
+
+  .controls > :first-child {
+    margin-right: auto;
+  }
+
+  button,
+  select {
+    min-height: 2.25rem;
+    padding: 0.1875rem 0.625rem;
+    border: 0;
+    border-radius: var(--radius-small);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .message {
+    margin: 0;
+  }
+
+  .message:empty {
+    display: none;
+  }
+</style>
