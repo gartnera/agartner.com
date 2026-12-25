@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import profile from '../assets/profile.jpg';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { site, social } from '../site';
+---
+
+<Base>
+  <section class="container">
+    <Image class="avatar" src={profile} alt="Alex Gartner" width={200} densities={[1, 2]} loading="eager" />
+    <h1>{site.title}</h1>
+    <h2>{site.tagline}</h2>
+    <ul>
+      {
+        social.map(({ label, icon, href }) => (
+          <li>
+            <a href={href} aria-label={label}>
+              <Icon name={icon} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  section {
+    align-self: center;
+    text-align: center;
+  }
+
+  .avatar {
+    width: 12.5rem;
+    border-radius: 50%;
+    vertical-align: bottom;
+  }
+
+  h1 {
+    margin: 1.875rem 0 0.3125rem;
+  }
+
+  h2 {
+    margin: 0.625rem 0 0.3125rem;
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  ul {
+    display: flex;
+    justify-content: center;
+    /* Narrows on the smallest phones so the row stays inside the page margins. */
+    gap: min(6.2vw, 1.5375rem);
+    margin: 1.875rem 0 0.625rem;
+    padding: 0;
+    list-style: none;
+    font-size: 2rem;
+  }
+
+  li {
+    height: 2.4rem;
+    line-height: 1;
+  }
+
+  a {
+    color: var(--color-text);
+  }
+
+  a:hover,
+  a:focus {
+    color: var(--color-link);
+  }
+
+  @media (max-width: 768px) {
+    .avatar {
+      width: 10.625rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      line-height: 1.875rem;
+    }
+
+    ul {
+      font-size: 1.875rem;
+    }
+
+    li {
+      height: 2.1rem;
+    }
+  }
+</style>

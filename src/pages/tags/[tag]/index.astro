@@ -1,0 +1,21 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageTitle from '../../../components/PageTitle.astro';
+import PostList from '../../../components/PostList.astro';
+import Base from '../../../layouts/Base.astro';
+import { getTags, postUrl, tagUrl } from '../../../lib/posts';
+
+export const getStaticPaths = (async () =>
+  (await getTags()).map((tag) => ({ params: { tag: tag.slug }, props: { tag } }))) satisfies GetStaticPaths;
+
+const { slug, label, posts } = Astro.props.tag;
+const title = `Tag: ${label}`;
+const items = posts.map((post) => ({ ...post.data, href: postUrl(post) }));
+---
+
+<Base title={title} feed={`${tagUrl(slug)}index.xml`}>
+  <section class="container">
+    <PageTitle href={tagUrl(slug)}>{title}</PageTitle>
+    <PostList items={items} />
+  </section>
+</Base>

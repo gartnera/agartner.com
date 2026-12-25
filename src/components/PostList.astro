@@ -1,0 +1,62 @@
+---
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+  items: { title: string; href: string; date: Date }[];
+}
+---
+
+<ul>
+  {
+    Astro.props.items.map(({ title, href, date }) => (
+      <li>
+        <span class="date">
+          <FormattedDate date={date} />
+        </span>
+        <a href={href}>{title}</a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    margin: 2rem 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.125rem;
+  }
+
+  li {
+    display: flex;
+    gap: 1.875rem;
+  }
+
+  .date {
+    flex: 1;
+    text-align: right;
+  }
+
+  a {
+    flex: 2;
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  a:hover,
+  a:focus {
+    color: var(--color-link);
+  }
+
+  @media (max-width: 768px) {
+    li {
+      display: block;
+      margin-block: 1rem;
+    }
+
+    .date {
+      display: block;
+      text-align: left;
+    }
+  }
+</style>

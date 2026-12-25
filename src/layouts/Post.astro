@@ -1,0 +1,81 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import Icon from '../components/Icon.astro';
+import PageTitle from '../components/PageTitle.astro';
+import { getDescription, getReadingTime, postUrl, tagLabel, tagUrl, type Post } from '../lib/posts';
+import Base from './Base.astro';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, date, tags } = post.data;
+---
+
+<Base title={title} description={getDescription(post)} published={date} tags={tags.map(tagLabel)}>
+  <article class="container">
+    <header>
+      <PageTitle href={postUrl(post)}>{title}</PageTitle>
+      <div class="meta">
+        <span class="item"><Icon name="calendar" /><FormattedDate date={date} /></span>
+        <span class="item"><Icon name="clock" />{getReadingTime(post)}</span>
+      </div>
+      {
+        tags.length > 0 && (
+          <div class="meta">
+            <span class="item">
+              <Icon name="tag" />
+              {tags.map((tag) => (
+                <a class="tag" href={tagUrl(tag)}>
+                  {tagLabel(tag)}
+                </a>
+              ))}
+            </span>
+          </div>
+        )
+      }
+    </header>
+    <slot />
+  </article>
+</Base>
+
+<style>
+  article {
+    /* Lets long code blocks scroll instead of widening the page. */
+    min-width: 0;
+    margin-bottom: 1.875rem;
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.225rem;
+  }
+
+  .meta:first-of-type {
+    margin-top: 0.75em;
+  }
+
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.475rem;
+  }
+
+  .item > :global(.icon) {
+    width: 1.125rem;
+  }
+
+  .tag {
+    padding: 0.1875rem 0.375rem;
+    border-radius: var(--radius-small);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    line-height: 1.5;
+  }
+</style>

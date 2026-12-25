@@ -1,0 +1,111 @@
+---
+import { nav } from '../site';
+import Icon from './Icon.astro';
+---
+
+<header>
+  <nav aria-label="Main">
+    <button type="button" aria-expanded="false" aria-controls="nav-list" aria-label="Menu">
+      <Icon name="menu" />
+    </button>
+    <ul id="nav-list">
+      {nav.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('header nav button')!;
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+  });
+</script>
+
+<style>
+  header {
+    height: 3.75rem;
+    padding-top: 0.625rem;
+  }
+
+  nav {
+    position: relative;
+    max-width: var(--width-page);
+    margin-inline: auto;
+    padding-inline: var(--space-gutter);
+  }
+
+  ul {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    margin-inline: 0.625rem;
+    color: var(--color-text);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  a:hover,
+  a:focus {
+    color: var(--color-link);
+  }
+
+  button {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.875rem;
+      height: 1.6rem;
+      margin-left: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--color-text);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Extends the tap area without changing how the button looks. */
+    button::after {
+      position: absolute;
+      top: -0.625rem;
+      right: 0.625rem;
+      width: 3.125rem;
+      height: 2.85rem;
+      content: '';
+    }
+
+    button[aria-expanded='true'] {
+      color: var(--color-surface);
+    }
+
+    ul {
+      position: absolute;
+      inset: 2.85rem var(--space-gutter) auto;
+      z-index: 5;
+      display: block;
+      visibility: hidden;
+      opacity: 0;
+      border-block: 2px solid var(--color-surface);
+      background-color: var(--color-bg);
+      text-align: center;
+      line-height: 3.125rem;
+      transition: opacity 0.25s;
+    }
+
+    button[aria-expanded='true'] + ul {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+</style>

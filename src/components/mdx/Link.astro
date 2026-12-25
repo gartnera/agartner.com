@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '../Icon.astro';
+
+type Props = HTMLAttributes<'a'>;
+
+const { href, ...attrs } = Astro.props;
+const external = /^https?:\/\//.test(String(href)) && new URL(String(href)).host !== Astro.site?.host;
+---
+
+{
+  external ? (
+    <a href={href} target="_blank" rel="noopener" {...attrs}><slot /><Icon name="external" /></a>
+  ) : (
+    <a href={href} {...attrs}><slot /></a>
+  )
+}
+
+<style>
+  a :global(.icon) {
+    margin-left: 0.5em;
+    font-size: 0.75em;
+    vertical-align: -0.125em;
+  }
+
+  a:has(:global(img)) :global(.icon) {
+    display: none;
+  }
+</style>

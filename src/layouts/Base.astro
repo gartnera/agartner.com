@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { site } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Set on articles, along with their tags. */
+  published?: Date;
+  tags?: string[];
+  feed?: string;
+}
+
+const { title, description = site.description, published, tags = [], feed = '/index.xml' } = Astro.props;
+const pageTitle = title ? `${title} · ${site.title}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="author" content={site.title} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" href={feed} title={site.title} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+    <script is:inline>
+      // Runs before first paint so a stored theme never flashes.
+      const theme = localStorage.getItem('colorscheme');
+      if (theme) document.documentElement.dataset.theme = theme;
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main><slot /></main>
+    <Footer />
+    <ThemeToggle />
+  </body>
+</html>
+
+<style>
+  main {
+    display: flex;
+    flex: 1;
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 768px) {
+    main {
+      margin-bottom: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,6 @@
+# URLs the old Hugo site published
+/series/* /blog/ 301
+/tags/index.xml /index.xml 301
+/blog/page/1/ /blog/ 301
+/tags/page/1/ /tags/ 301
+/tags/:tag/page/1/ /tags/:tag/ 301
