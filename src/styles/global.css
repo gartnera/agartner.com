@@ -1,5 +1,12 @@
 @import './tokens.css';
 
+/* Cross-fade between pages. Browsers without support navigate as usual. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 /* Base element styles, shared by page chrome and Markdown content.
    Anything specific to one component lives in that component. */
 
