@@ -1,0 +1,19 @@
+---
+import PageTitle from '../../components/PageTitle.astro';
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { getTags, tagUrl } from '../../lib/posts';
+
+const items = (await getTags()).map(({ slug, label, posts }) => ({
+  title: label,
+  href: tagUrl(slug),
+  date: posts[0].data.date,
+}));
+---
+
+<Base title="Tags">
+  <section class="container">
+    <PageTitle href="/tags/">Tags</PageTitle>
+    <PostList items={items} />
+  </section>
+</Base>

@@ -1,0 +1,25 @@
+---
+import { site } from '../site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="container">
+  © {site.since} - {year} {site.title} · Powered by <a href="https://astro.build/">Astro</a>.
+</footer>
+
+<style>
+  footer {
+    margin-bottom: 1.25rem;
+    font-size: var(--text-small);
+    line-height: 1.25rem;
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    footer {
+      /* Keeps the text clear of the floating theme toggle. */
+      padding-inline: 3.5rem;
+    }
+  }
+</style>

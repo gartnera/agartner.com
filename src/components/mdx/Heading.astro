@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '../Icon.astro';
+
+interface Props extends HTMLAttributes<'h2'> {
+  as: 'h2' | 'h3' | 'h4';
+}
+
+const { as: Tag, id, ...attrs } = Astro.props;
+// The footnotes heading is visually hidden, so it gets no link.
+const linked = id && id !== 'footnote-label';
+---
+
+<Tag id={id} {...attrs}><slot />{linked && <a href={`#${id}`} aria-label="Link to heading"><Icon name="link" /></a>}</Tag>
+
+<style>
+  a {
+    margin-left: 0.25em;
+    font-size: 80%;
+    opacity: 0;
+  }
+
+  a :global(.icon) {
+    vertical-align: -0.125em;
+  }
+
+  :is(h2, h3, h4):hover a,
+  a:focus-visible {
+    opacity: 1;
+  }
+</style>

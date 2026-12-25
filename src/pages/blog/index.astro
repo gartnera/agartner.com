@@ -1,0 +1,11 @@
+---
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, postUrl } from '../../lib/posts';
+
+const items = (await getPosts()).map((post) => ({ ...post.data, href: postUrl(post) }));
+---
+
+<Base title="Blog" feed="/blog/index.xml">
+  <section class="container"><PostList items={items} /></section>
+</Base>

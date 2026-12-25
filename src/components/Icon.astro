@@ -1,0 +1,51 @@
+---
+import Gitlab from '@fortawesome/fontawesome-free/svgs/brands/gitlab.svg';
+import Github from '@fortawesome/fontawesome-free/svgs/brands/github.svg';
+import Instagram from '@fortawesome/fontawesome-free/svgs/brands/instagram.svg';
+import Linkedin from '@fortawesome/fontawesome-free/svgs/brands/linkedin.svg';
+import Twitter from '@fortawesome/fontawesome-free/svgs/brands/x-twitter.svg';
+import External from '@fortawesome/fontawesome-free/svgs/solid/arrow-up-right-from-square.svg';
+import Menu from '@fortawesome/fontawesome-free/svgs/solid/bars.svg';
+import Calendar from '@fortawesome/fontawesome-free/svgs/solid/calendar.svg';
+import Error from '@fortawesome/fontawesome-free/svgs/solid/circle-xmark.svg';
+import Info from '@fortawesome/fontawesome-free/svgs/solid/circle-exclamation.svg';
+import Theme from '@fortawesome/fontawesome-free/svgs/solid/circle-half-stroke.svg';
+import Clock from '@fortawesome/fontawesome-free/svgs/solid/clock.svg';
+import Email from '@fortawesome/fontawesome-free/svgs/solid/envelope.svg';
+import Tip from '@fortawesome/fontawesome-free/svgs/solid/lightbulb.svg';
+import Link from '@fortawesome/fontawesome-free/svgs/solid/link.svg';
+import Note from '@fortawesome/fontawesome-free/svgs/solid/note-sticky.svg';
+import Tag from '@fortawesome/fontawesome-free/svgs/solid/tag.svg';
+import Warning from '@fortawesome/fontawesome-free/svgs/solid/triangle-exclamation.svg';
+
+const icons = {
+  calendar: Calendar,
+  clock: Clock,
+  email: Email,
+  error: Error,
+  external: External,
+  github: Github,
+  gitlab: Gitlab,
+  info: Info,
+  instagram: Instagram,
+  link: Link,
+  linkedin: Linkedin,
+  menu: Menu,
+  note: Note,
+  tag: Tag,
+  theme: Theme,
+  tip: Tip,
+  twitter: Twitter,
+  warning: Warning,
+};
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+}
+
+const Svg = icons[Astro.props.name];
+---
+
+<Svg class="icon" aria-hidden="true" />
